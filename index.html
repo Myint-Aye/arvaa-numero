@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>Arvaa numero -peli</title>
+    <style>
+
+        /* --- Koko sivu --- */
+        body {
+            background-color: #f0f4ff;
+            font-family: Arial, sans-serif;
+            font-size: 18px;
+            text-align: center;
+            padding: 40px;
+        }
+
+        /* --- Päälaatikko --- */
+        .box {
+            background-color: white;
+            border: 2px solid #ccc;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        /* --- Otsikko --- */
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        /* --- Alaotsikko --- */
+        p.info {
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        /* --- Yrityslaskuri --- */
+        p.attempts {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        p.attempts span {
+            font-weight: bold;
+            color: #333;
+            font-size: 20px;
+        }
+
+        /* --- Läheisyyspalkki --- */
+        p.proximity-label {
+            font-size: 15px;
+            color: #777;
+            margin-bottom: 6px;
+        }
+
+        .bar-background {
+            background-color: #e0e0e0;
+            border-radius: 8px;
+            height: 14px;
+            margin-bottom: 24px;
+        }
+
+        #proximityBar {
+            background-color: #ccc;
+            height: 14px;
+            width: 0%;
+            border-radius: 8px;
+        }
+
+        /* --- Syötekenttä --- */
+        input {
+            width: 120px;
+            padding: 10px;
+            font-size: 18px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            text-align: center;
+            margin-right: 8px;
+        }
+
+        /* --- Arvaa-nappi --- */
+        button#guessBtn {
+            padding: 10px 24px;
+            font-size: 18px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button#guessBtn:hover {
+            background-color: #357abd;
+        }
+
+        /* --- Tulosviesti --- */
+        p#result {
+            margin-top: 24px;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 30px;
+            color: #333;
+        }
+
+        /* --- Uusi peli -nappi --- */
+        button#resetBtn {
+            margin-top: 20px;
+            padding: 8px 20px;
+            font-size: 16px;
+            background-color: white;
+            color: #888;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button#resetBtn:hover {
+            border-color: #aaa;
+            color: #555;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="box">
+
+        <h1>🎯 Arvaa numero!</h1>
+        <p class="info">Arvaa numero väliltä 1–100</p>
+
+        
+        <p class="attempts">Yritykset: <span id="attemptCount">0</span></p>
+
+        <p class="proximity-label">Läheisyys:</p>
+        <div class="bar-background">
+            <div id="proximityBar"></div>
+        </div>
+
+        <input type="number" id="userGuess" min="1" max="100" placeholder="1–100">
+        <button id="guessBtn" onclick="checkGuess()">Arvaa</button>
+
+        <p id="result">Syötä numero ja paina Arvaa!</p>
+ 
+        <button id="resetBtn" onclick="newGame()">↺ Uusi peli</button>
+
+    </div>
+
+<script>
+
+    
+
+   
+    let randomNumber = Math.floor(Math.random() * 100) + 1;
+    let attempts = 0;
+    let gameOver = false;
+
+    function checkGuess() {
+
+        
+        if (gameOver) {
+            return;
+        }
+        let userGuess = parseInt(document.getElementById('userGuess').value);
+		
+        let result = document.getElementById('result');
+
+        if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+            result.style.color = 'orange';
+            result.textContent = 'Syötä luku väliltä 1–100!';
+            return;
+        }
+
+        attempts = attempts + 1;
+        document.getElementById('attemptCount').textContent = attempts;
+
+        let difference = Math.abs(userGuess - randomNumber);
+
+        updateProximityBar(difference);
+
+        if (userGuess === randomNumber) {
+            result.style.color = 'green';
+            result.textContent = '🎉 Oikein! Numero oli ' + randomNumber + '. Yrityksiä: ' + attempts;
+            gameOver = true;
+
+        } else if (userGuess < randomNumber) {
+            result.style.color = '#4a90e2';
+            result.textContent = '⬆ Liian pieni! ' + getHint(difference);
+
+        } else {
+            result.style.color = '#e24a4a';
+            result.textContent = '⬇ Liian suuri! ' + getHint(difference);
+        }
+		
+        document.getElementById('userGuess').value = '';
+        document.getElementById('userGuess').focus();
+    }
+
+
+    function getHint(difference) {
+        if (difference <= 3) {
+            return 'Ihan kiinni! 🔥';
+        } else if (difference <= 10) {
+            return 'Erittäin lähellä!';
+        } else if (difference <= 20) {
+            return 'Lähellä.';
+        } else if (difference <= 40) {
+            return 'Kaukana.';
+        } else {
+            return 'Hyvin kaukana! ❄️';
+        }
+    }
+
+
+    function updateProximityBar(difference) {
+        let bar = document.getElementById('proximityBar');
+
+        let percent = 100 - (difference * 2);
+        if (percent < 0) {
+            percent = 0;
+        }
+
+        bar.style.width = percent + '%';
+
+        if (percent >= 90) {
+            bar.style.backgroundColor = '#4caf50';   // vihreä = hyvin lähellä
+        } else if (percent >= 60) {
+            bar.style.backgroundColor = '#ffc107';   // keltainen = lähellä
+        } else if (percent >= 30) {
+            bar.style.backgroundColor = '#ff9800';   // oranssi = kaukana
+        } else {
+            bar.style.backgroundColor = '#f44336';   // punainen = hyvin kaukana
+        }
+    }
+
+
+    function newGame() {
+        randomNumber  = Math.floor(Math.random() * 100) + 1;
+        attempts      = 0;
+        gameOver      = false;
+
+        document.getElementById('attemptCount').textContent = '0';
+        document.getElementById('userGuess').value = '';
+        document.getElementById('userGuess').focus();
+
+        let bar = document.getElementById('proximityBar');
+        bar.style.width = '0%';
+        bar.style.backgroundColor = '#ccc';
+
+        let result = document.getElementById('result');
+        result.style.color = '#333';
+        result.textContent = 'Syötä numero ja paina Arvaa!';
+    }
+
+    document.getElementById('userGuess').addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            checkGuess();
+        }
+    });
+
+</script>
+
+</body>
+</html>
